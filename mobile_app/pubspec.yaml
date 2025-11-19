@@ -40,6 +40,7 @@ dependencies:
   uuid: ^4.3.3
   statistics: ^1.0.26
   firebase_app_check: ^0.4.1+2
+  flutter_launcher_icons: ^0.14.4
 
 dev_dependencies:
   flutter_test:
@@ -54,6 +55,14 @@ flutter:
     - assets/images/
     - assets/icons/
 
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/icons/icon.png" # ĐƯỜNG DẪN TƯƠNG ĐỐI (Quan trọng)
+  min_sdk_android: 21
+  # web: 
+  #   generate: true
+  #   image_path: "assets/icon/icon.png"
   # Fonts (optional)
   # fonts:
   #   - family: CustomFont
