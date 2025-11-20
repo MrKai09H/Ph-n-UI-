@@ -1,10 +1,10 @@
 // file: statistics_screen.dart
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:provider/provider.dart'; 
+import 'package:provider/provider.dart';
 // Sửa đường dẫn này nếu cần
-import '../../../providers/statistics_provider.dart'; // <-- Dùng '..' để đi lên 1 cấp 
- 
+import '../../../providers/statistics_provider.dart'; // <-- Dùng '..' để đi lên 1 cấp
+
 
 class StatisticsScreen extends StatefulWidget {
   final String plantId;
@@ -20,8 +20,6 @@ class StatisticsScreen extends StatefulWidget {
 
 class _StatisticsScreenState extends State<StatisticsScreen> {
   String _selectedPeriod = 'week';
-
-  // --- Không còn mock data ---
 
   @override
   void initState() {
@@ -56,7 +54,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return Colors.grey;
   }
 
-  /// 1. (THAY ĐỔI) Widget helper cho Chip chọn thời gian
+  /// 1. Widget helper cho Chip chọn thời gian
   Widget _buildPeriodChip(BuildContext context, String label, String period) {
     final bool isSelected = _selectedPeriod == period;
     return FilterChip(
@@ -71,7 +69,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         // Hoạt động như ChoiceChip (luôn phải chọn 1)
         if (!isSelected) { // Chỉ cập nhật nếu chọn chip mới
           setState(() => _selectedPeriod = period);
-          _fetchData(); 
+          _fetchData();
         }
       },
       // Style để giống Mẫu
@@ -88,7 +86,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     );
   }
 
-  /// 2. (THAY ĐỔI) Widget helper cho nhãn Trục X (Bottom Titles)
+  /// 2. Widget helper cho nhãn Trục X (Bottom Titles)
   Widget _getBottomTitles(double value, TitleMeta meta) {
     final style = const TextStyle(fontSize: 12, color: Colors.grey);
     String text = '';
@@ -102,7 +100,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       // Trục X là 0-6. Tính toán T2, T3...
       startDate = now.subtract(const Duration(days: 6));
       final dayForValue = startDate.add(Duration(days: index));
-      
+
       switch (dayForValue.weekday) {
         case DateTime.monday: text = 'T2'; break;
         case DateTime.tuesday: text = 'T3'; break;
@@ -143,12 +141,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return Scaffold(
       appBar: AppBar(
         // Sửa lại tiêu đề cho khớp mẫu
-        title: const Text('Thống kê & Báo cáo'), 
+        title: const Text('Thống kê & Báo cáo'),
         backgroundColor: Colors.green, // Thêm màu nền cho AppBar
       ),
       body: Consumer<StatisticsProvider>(
         builder: (context, provider, child) {
-          
+
           if (provider.isLoading) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -167,7 +165,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 3. (THAY ĐỔI) Dùng widget helper _buildPeriodChip
+                // 3. Dùng widget helper _buildPeriodChip
                 Row(
                   children: [
                     _buildPeriodChip(context, 'Tuần', 'week'),
@@ -263,12 +261,12 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                       show: true,
                                       rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
                                       topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                      // 4. (THAY ĐỔI) Dùng hàm helper _getBottomTitles
+                                      // 4. Dùng hàm helper _getBottomTitles
                                       bottomTitles: AxisTitles(
                                         sideTitles: SideTitles(
                                           showTitles: true,
                                           reservedSize: 30,
-                                          interval: 1, 
+                                          interval: 1,
                                           getTitlesWidget: _getBottomTitles,
                                         ),
                                       ),
@@ -283,9 +281,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                                     borderData: FlBorderData(show: false),
                                     minX: 0,
                                     maxX: provider.chartMaxX, // Trục X động
-                                    // 5. (THAY ĐỔI) Xóa minY/maxY để tự động điều chỉnh
-                                    // minY: 0,
-                                    // maxY: 8, 
+                                    // Bỏ minY/maxY để tự động điều chỉnh
                                     lineBarsData: [
                                       LineChartBarData(
                                         spots: provider.careHistoryData,
@@ -306,124 +302,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
-
-                // Sensor data chart
-                const Text(
-                  'Dữ liệu cảm biến',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Legend
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(width: 12, height: 12, color: Colors.orange),
-                            const SizedBox(width: 8),
-                            const Text('Nhiệt độ (°C)', style: TextStyle(fontSize: 12)),
-                            const SizedBox(width: 16),
-                            Container(width: 12, height: 12, color: Colors.blue),
-                            const SizedBox(width: 8),
-                            const Text('Độ ẩm (%)', style: TextStyle(fontSize: 12)),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          height: 200,
-                          child: provider.temperatureData.isEmpty &&
-                                  provider.soilMoistureData.isEmpty
-                              ? const Center(child: Text('Không có dữ liệu'))
-                              : LineChart(
-                                  LineChartData(
-                                    gridData: FlGridData(
-                                      show: true,
-                                      drawVerticalLine: false,
-                                      horizontalInterval: 20,
-                                      getDrawingHorizontalLine: (value) {
-                                        return FlLine(
-                                          color: Colors.grey.withAlpha(51),
-                                          strokeWidth: 1,
-                                        );
-                                      },
-                                    ),
-                                    titlesData: FlTitlesData(
-                                      show: true,
-                                      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                                      // 4. (THAY ĐỔI) Dùng hàm helper _getBottomTitles
-                                      bottomTitles: AxisTitles(
-                                        sideTitles: SideTitles(
-                                          showTitles: true,
-                                          reservedSize: 30,
-                                          interval: 1,
-                                          getTitlesWidget: _getBottomTitles,
-                                        ),
-                                      ),
-                                      leftTitles: AxisTitles(
-                                        sideTitles: SideTitles(
-                                          showTitles: true,
-                                          interval: 20,
-                                          reservedSize: 35,
-                                        ),
-                                      ),
-                                    ),
-                                    borderData: FlBorderData(show: false),
-                                    minX: 0,
-                                    maxX: provider.chartMaxX, // Trục X động
-                                    // 5. (THAY ĐỔI) Xóa minY/maxY để tự động điều chỉnh
-                                    // minY: 0,
-                                    // maxY: 80, 
-                                    lineBarsData: [
-                                      LineChartBarData(
-                                        spots: provider.temperatureData,
-                                        isCurved: true,
-                                        color: Colors.orange,
-                                        barWidth: 3,
-                                        dotData: const FlDotData(show: false),
-                                        belowBarData: BarAreaData(show: false),
-                                      ),
-                                      LineChartBarData(
-                                        spots: provider.soilMoistureData,
-                                        isCurved: true,
-                                        color: Colors.blue,
-                                        barWidth: 3,
-                                        dotData: const FlDotData(show: false),
-                                        belowBarData: BarAreaData(show: false),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _buildSensorInfo(
-                              '🌡️',
-                              '${provider.avgTemperature.toStringAsFixed(1)}°C',
-                              'Nhiệt độ TB',
-                              Colors.orange,
-                            ),
-                            _buildSensorInfo(
-                              '💧',
-                              '${provider.avgSoilMoisture.toStringAsFixed(1)}%',
-                              'Độ ẩm TB',
-                              Colors.blue,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                // --- ĐÃ BỎ PHẦN DỮ LIỆU CẢM BIẾN (SENSOR DATA CHART) VÀ CÁC THÔNG TIN LIÊN QUAN ---
                 const SizedBox(height: 24),
 
                 // Activity breakdown
@@ -472,36 +351,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     );
   }
 
-  // Widget _buildSensorInfo (Giữ nguyên)
-  Widget _buildSensorInfo(
-      String emoji, String value, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withAlpha(26),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 24)),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey[600],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // Widget _buildSensorInfo đã bị xóa vì nó không còn được sử dụng
+
 }
